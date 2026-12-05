@@ -556,8 +556,8 @@
         default:
           return { ok: false, status: 404 };
       }
-    } catch (e) {
-      return fbError(e, route);
+    }     } catch (e) {
+      return Object.assign(fbError(e, route), { code: e && e.code });
     }
   }
 
@@ -880,7 +880,7 @@
     btn.disabled = true;
     const res = await api('POST', '/api/google', {});
     btn.disabled = false;
-    if (!res.ok) { if (res.status === 499) return; return setAuthMsg(res.status === 0 ? t('err_server') : t('err_google')); }
+    if (!res.ok) { if (res.status === 499) return; return setAuthMsg(res.status === 0 ? t('err_server') : t('err_google') + (res.code ? ' (' + res.code + ')' : ''));
     setSession(res);
     current = null; draft = {};
     toast(t('toast_signed'));
