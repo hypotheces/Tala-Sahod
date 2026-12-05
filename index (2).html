@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-palette="rose">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalaSahod – Payroll Estimator</title>
+  <meta name="description" content="TalaSahod is a payroll estimator for managing employees and pay periods, configuring pay rules, and generating payslips, reports and summaries.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>try{var d=document.documentElement,p=localStorage.getItem("mkb_palette"),t=localStorage.getItem("mkb_theme");if(p)d.setAttribute("data-palette",JSON.parse(p));var c=JSON.parse(localStorage.getItem("mkb_custom")||"null");if(/^#[0-9a-f]{6}$/i.test(c)){d.style.setProperty("--custom",c);d.style.setProperty("--custom-rgb",[1,3,5].map(function(i){return parseInt(c.slice(i,i+2),16)}).join(","))}if(t)d.setAttribute("data-theme",JSON.parse(t))}catch(e){}</script>
+  <meta name="theme-color" content="#fff4f8">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The whole site is rendered into #app by script.js (hash-based pages) -->
+  <div id="app"></div>
+  <div id="modal" class="modal" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:24px;text-align:center">TalaSahod needs JavaScript to run.</p></noscript>
+  <script src="languages.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
