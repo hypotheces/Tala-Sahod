@@ -648,3 +648,10 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 .lang-row input, .lang-row textarea { width: 100%; background: var(--bg); color: inherit; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font: inherit; resize: vertical; }
 .lang-row input:focus, .lang-row textarea:focus { outline: none; border-color: var(--lav); box-shadow: 0 0 0 3px rgba(185,163,240,.25); }
 .lang-row.bad input, .lang-row.bad textarea { border-color: var(--danger); }
+
+/* ---------- auto-translate (Google Translate) ---------- */
+#gtBox { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; }
+body > .skiptranslate, .goog-te-banner-frame { display: none !important; }
+body { top: 0 !important; }
+.goog-tooltip, .goog-tooltip:hover { display: none !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
