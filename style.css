@@ -633,3 +633,18 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 .custom-pick { margin: 16px 0 0; }
 .cp-row { display: flex; align-items: center; gap: 12px; }
 .cp-row input[type="color"] { width: 54px; min-width: 54px; height: 42px; padding: 3px; border-radius: 14px; cursor: pointer; }
+
+/* ---------- add / edit a language ---------- */
+.lang-manage { margin-top: 6px; }
+.lang-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.lang-list li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); }
+.lang-list li span { flex: 1; font-weight: 500; }
+.lang-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.lang-bar .search { flex: 1 1 200px; }
+.lang-rows { max-height: 40vh; overflow: auto; border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: grid; gap: 12px; margin: 12px 0; }
+.lang-row { display: grid; gap: 4px; }
+.lang-row[hidden] { display: none; }
+.lang-en { font-size: .78rem; color: var(--muted); }
+.lang-row input, .lang-row textarea { width: 100%; background: var(--bg); color: inherit; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font: inherit; resize: vertical; }
+.lang-row input:focus, .lang-row textarea:focus { outline: none; border-color: var(--lav); box-shadow: 0 0 0 3px rgba(185,163,240,.25); }
+.lang-row.bad input, .lang-row.bad textarea { border-color: var(--danger); }
