@@ -557,7 +557,9 @@
           return { ok: false, status: 404 };
       }
     } catch (e) {
-      return Object.assign(fbError(e, route), { code: e && e.code });
+      } catch (e) {
+      console.error('Firebase error:', route, e.code, e.message);
+      return fbError(e, route);
     }
   }
 
@@ -880,7 +882,7 @@
     btn.disabled = true;
     const res = await api('POST', '/api/google', {});
     btn.disabled = false;
-    if (!res.ok) { if (res.status === 499) return; return setAuthMsg(res.status === 0 ? t('err_server') : t('err_google') + (res.code ? ' (' + res.code + ')' : '')); }
+    if (!res.ok) { if (res.status === 499) return; return setAuthMsg(res.status === 0 ? t('err_server') : t('err_google')); }
     setSession(res);
     current = null; draft = {};
     toast(t('toast_signed'));
