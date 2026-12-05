@@ -399,12 +399,12 @@
      api() keeps the same calls and response shapes the rest of the app uses.
      ========================================================= */
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAEt3WHweUGaqnjokjKpH_KfqDRJx2NXts",
-    authDomain: "talasahod-7c0b7.firebaseapp.com",
-    projectId: "talasahod-7c0b7",
-    storageBucket: "talasahod-7c0b7.firebasestorage.app",
-    messagingSenderId: "453619985647",
-    appId: "1:453619985647:web:2ccc86a6709cbc7f027f1a"
+    apiKey: "AIzaSyAVEE3NwLPyx-uqFUhUD6AYatIeP9Tr6-0",
+    authDomain: "talasahod-653b1.firebaseapp.com",
+    projectId: "talasahod-653b1",
+    storageBucket: "talasahod-653b1.firebasestorage.app",
+    messagingSenderId: "386691009544",
+    appId: "1:386691009544:web:5e774085953aa62f0755bd"
   };
   const fbReady = () => !!FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).startsWith('PASTE_');
   const FB_VER = '10.14.1';
