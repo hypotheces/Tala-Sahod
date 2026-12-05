@@ -352,7 +352,7 @@
     closeModal(true);
     render();
   }
-  const langOptions = () => LANGS.map(l => `<option value="${esc(l.code)}" ${lang === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('') + `<option value="__more">🌐 ${esc(t('lang_more'))}</option><option value="__add">＋ ${esc(t('lang_add'))}</option>`;
+  const langOptions = () => LANGS.map(l => `<option value="${esc(l.code)}" ${lang === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('') + `<option value="__more">🌐 ${esc(t('lang_more'))}</option>`;
   const langSelect = () => `<select class="lang-select" data-lang aria-label="${esc(t('lang'))}">${langOptions()}</select>`;
   const themeBtn = () => `<button type="button" class="pill-btn" data-act="theme" title="${esc(t('theme_toggle'))}">${document.documentElement.getAttribute('data-theme') === 'dark' ? esc(t('theme_light')) : esc(t('theme_dark'))}</button>`;
 
@@ -1762,7 +1762,6 @@
             <div class="field"><label for="setTheme">${esc(t('theme_toggle'))}</label><select id="setTheme" data-theme-select><option value="dark" ${theme === 'dark' ? 'selected' : ''}>${esc(t('theme_dark'))}</option><option value="light" ${theme === 'light' ? 'selected' : ''}>${esc(t('theme_light'))}</option></select></div>
           </div>
           <div class="lang-manage">
-            <button type="button" class="btn ghost small" data-act="lang-add">＋ ${esc(t('lang_add'))}</button>
             ${customLangs.length ? `<p class="hint block" style="margin:14px 0 0">${esc(t('lang_custom'))}</p><ul class="lang-list">${customLangs.map(c => `<li><span>${esc(c.name)}</span><button type="button" class="btn small ghost" data-act="lang-edit" data-code="${esc(c.code)}">${esc(t('edit'))}</button><button type="button" class="btn small danger" data-act="lang-del" data-code="${esc(c.code)}">${esc(t('delete'))}</button></li>`).join('')}</ul>` : ''}
           </div>
         </div>`,
