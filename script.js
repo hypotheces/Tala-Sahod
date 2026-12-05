@@ -20,7 +20,7 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
   const toDate = iso => new Date(iso + 'T00:00:00');
-  const LOCALES = { en: 'en-PH', fil: 'fil-PH', ceb: 'fil-PH', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' };
+  const LOCALES = { en: 'en-PH', fil: 'fil-PH', ceb: 'fil-PH', ilo: 'fil-PH', hil: 'fil-PH', fr: 'fr-FR', id: 'id-ID', pt: 'pt-BR', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' };
   const locale = () => ((customLangs.find(c => c.code === lang) || {}).locale) || LOCALES[lang] || 'en-PH';
   const fmtD = iso => toDate(iso).toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' });
   const fmtDT = iso => new Date(iso).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -173,7 +173,9 @@
       lang_err_name: 'Enter a language name (at least 2 characters).', lang_err_dup: 'That language name is already in the list.', lang_err_locale: 'That locale code is not valid. Try something like "es" or "ceb", or leave it blank.',
       lang_err_ph: '{n} line(s) are missing a placeholder (the part in curly braces) from the English text. Fix the highlighted lines or clear them.', lang_err_empty: 'Translate at least one line first.',
       lang_err_file: 'That file is not a valid TalaSahod language file.', lang_err_max: 'You can add up to 8 custom languages. Delete one first.',
-      lang_imported: '{n} lines imported', lang_saved: 'Language saved', lang_deleted: 'Language deleted', lang_del_confirm: 'Delete the language "{n}"? You can add it again later.'
+      lang_imported: '{n} lines imported', lang_saved: 'Language saved', lang_deleted: 'Language deleted', lang_del_confirm: 'Delete the language "{n}"? You can add it again later.',
+      lang_more: 'More languages (auto-translate)', lang_more_help: 'Pick any of 100+ languages. The whole app is translated automatically by Google Translate, so wording may not be perfect and some payroll terms may look odd. It needs an internet connection.',
+      lang_more_off: 'Back to the original', lang_more_offline: 'Could not load the translator. Check your internet connection and try again.', lang_more_note: 'Translations by Google Translate. Loaded only when you open this window.', lang_more_pick: '— Choose a language —'
     },
     fil: {
       brand: 'TalaSahod', lang: 'Wika', theme_dark: 'Madilim', theme_light: 'Maliwanag', theme_toggle: 'Maliwanag / Madilim',
@@ -294,7 +296,9 @@
       lang_err_name: 'Maglagay ng pangalan ng wika (hindi bababa sa 2 karakter).', lang_err_dup: 'Nasa listahan na ang pangalang iyon.', lang_err_locale: 'Hindi wasto ang locale code. Subukan ang "es" o "ceb", o iwanang blangko.',
       lang_err_ph: '{n} linya ang kulang ng placeholder (ang nasa loob ng kulot na bracket) mula sa tekstong Ingles. Ayusin ang naka-highlight o burahin ang laman.', lang_err_empty: 'Magsalin muna ng kahit isang linya.',
       lang_err_file: 'Hindi wastong language file ng TalaSahod ang file na iyon.', lang_err_max: 'Hanggang 8 custom na wika lang ang maaaring idagdag. Burahin muna ang isa.',
-      lang_imported: '{n} linya ang na-import', lang_saved: 'Na-save ang wika', lang_deleted: 'Nabura ang wika', lang_del_confirm: 'Burahin ang wikang "{n}"? Maaari mo itong idagdag ulit.'
+      lang_imported: '{n} linya ang na-import', lang_saved: 'Na-save ang wika', lang_deleted: 'Nabura ang wika', lang_del_confirm: 'Burahin ang wikang "{n}"? Maaari mo itong idagdag ulit.',
+      lang_more: 'Iba pang wika (auto-translate)', lang_more_help: 'Pumili sa mahigit 100 wika. Awtomatikong isasalin ng Google Translate ang buong app, kaya maaaring hindi perpekto ang mga salita at may mga terminong kakaiba. Kailangan ng internet.',
+      lang_more_off: 'Ibalik sa orihinal', lang_more_offline: 'Hindi ma-load ang tagasalin. Tingnan ang internet at subukan ulit.', lang_more_note: 'Salin mula sa Google Translate. Nilo-load lang kapag binuksan mo ang window na ito.', lang_more_pick: '— Pumili ng wika —'
     }
   };
   // Extra languages live in languages.js (window.MKB_LANGS = [{code, name}], window.MKB_I18N = {code: {...}})
@@ -348,7 +352,7 @@
     closeModal(true);
     render();
   }
-  const langOptions = () => LANGS.map(l => `<option value="${esc(l.code)}" ${lang === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('') + `<option value="__add">＋ ${esc(t('lang_add'))}</option>`;
+  const langOptions = () => LANGS.map(l => `<option value="${esc(l.code)}" ${lang === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('') + `<option value="__more">🌐 ${esc(t('lang_more'))}</option><option value="__add">＋ ${esc(t('lang_add'))}</option>`;
   const langSelect = () => `<select class="lang-select" data-lang aria-label="${esc(t('lang'))}">${langOptions()}</select>`;
   const themeBtn = () => `<button type="button" class="pill-btn" data-act="theme" title="${esc(t('theme_toggle'))}">${document.documentElement.getAttribute('data-theme') === 'dark' ? esc(t('theme_light')) : esc(t('theme_dark'))}</button>`;
 
@@ -1796,6 +1800,53 @@
     e.target.reset();
     toast(t('toast_pw'));
   }
+  /* ---------- auto-translate into any language (Google Translate, loaded only when the user asks) ---------- */
+  const gtLang = () => { const m = /(?:^|;\s*)googtrans=\/[a-z-]+\/([a-zA-Z-]+)/.exec(document.cookie); return m && m[1] !== 'en' ? m[1] : ''; };
+  let gtLoading = null;
+  function loadGT() {
+    if (gtLoading) return gtLoading;
+    gtLoading = new Promise((res, rej) => {
+      let box = $('#gtBox');
+      if (!box) { box = document.createElement('div'); box.id = 'gtBox'; box.setAttribute('translate', 'no'); document.body.appendChild(box); }
+      window.mkbGTInit = () => {
+        try { new window.google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'gtBox'); res(); } catch (e) { rej(e); }
+      };
+      const sc = document.createElement('script');
+      sc.src = 'https://translate.google.com/translate_a/element.js?cb=mkbGTInit';
+      sc.async = true; sc.onerror = () => rej(new Error('offline'));
+      document.head.appendChild(sc);
+    });
+    gtLoading.catch(() => { gtLoading = null; });
+    return gtLoading;
+  }
+  const gtCombo = () => new Promise((res, rej) => {
+    let n = 0;
+    const iv = setInterval(() => {
+      const c = $('#gtBox select.goog-te-combo');
+      if (c && c.options.length > 1) { clearInterval(iv); res(c); } else if (++n > 60) { clearInterval(iv); rej(new Error('timeout')); }
+    }, 100);
+  });
+  async function openAutoTranslate() {
+    if (lang !== 'en') setLang('en');            // the translator reads the page as English
+    openModal(`<h3 class="mt">${esc(t('lang_more'))}</h3>
+      <p class="muted" style="margin-bottom:14px">${esc(t('lang_more_help'))}</p>
+      <div class="field"><label for="gtSel">${esc(t('lang'))}</label><select id="gtSel" disabled><option>…</option></select></div>
+      <p class="form-error" id="gtErr" role="alert"></p>
+      <div class="actions tight"><button type="button" class="btn ghost" data-act="gt-off">${esc(t('lang_more_off'))}</button></div>
+      <p class="hint block" style="margin-top:14px">${esc(t('lang_more_note'))}</p>`);
+    try {
+      await loadGT();
+      const combo = await gtCombo();
+      const sel = $('#gtSel'); if (!sel) return;
+      sel.innerHTML = `<option value="">${esc(t('lang_more_pick'))}</option>` + Array.from(combo.options).filter(o => o.value).map(o => `<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join('');
+      sel.value = gtLang(); sel.disabled = false;
+    } catch (e) { const er = $('#gtErr'); if (er) er.textContent = t('lang_more_offline'); }
+  }
+  function gtOff() {
+    const past = 'Thu, 01 Jan 1970 00:00:00 GMT';
+    ['', location.hostname, '.' + location.hostname].forEach(d => { document.cookie = 'googtrans=; expires=' + past + '; path=/' + (d ? '; domain=' + d : ''); });
+    location.reload();
+  }
   /* ---------- add / edit a language ---------- */
   function langRows(strings) {
     return Object.keys(I18N.en).map(k => {
@@ -2045,6 +2096,7 @@
     backup,
     'restore-pick'() { $('#restoreFile').click(); },
     'lang-add'() { openLangEditor(''); },
+    'gt-off': gtOff,
     'lang-edit'(el) { openLangEditor(el.dataset.code); },
     'lang-save': saveLang,
     'lang-download': downloadLangFile,
@@ -2121,6 +2173,13 @@
     const el = e.target;
     if (el.classList && el.classList.contains('pp-file')) { handlePhotoFile(el); return; }
     if (el.id === 'langFile') { if (el.files[0]) importLangFile(el.files[0]); el.value = ''; return; }
+    if (el.id === 'gtSel') {
+      const combo = $('#gtBox select.goog-te-combo');
+      if (!el.value) { gtOff(); return; }
+      if (combo) { combo.value = el.value; combo.dispatchEvent(new Event('change')); closeModal(true); }
+      return;
+    }
+    if (el.hasAttribute('data-lang') && el.value === '__more') { el.value = lang; openAutoTranslate(); return; }
     if (el.hasAttribute('data-lang') && el.value === '__add') { el.value = lang; openLangEditor(''); return; }
     if (el.hasAttribute('data-lang')) { setLang(el.value); return; }
     if (el.hasAttribute('data-theme-select')) { root.setAttribute('data-theme', el.value); store.set('mkb_theme', el.value); return; }
@@ -2150,6 +2209,7 @@
      ========================================================= */
   (async function start() {
     $('#app').innerHTML = '<div class="section" style="text-align:center;padding-top:140px"><p class="muted">…</p></div>';
+    if (gtLang()) loadGT().catch(() => { /* offline: page stays in English */ });
     const res = await api('GET', '/api/me');
     if (res.ok && res.user) setSession(res);
     render();
