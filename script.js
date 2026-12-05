@@ -21,7 +21,7 @@
   };
   const toDate = iso => new Date(iso + 'T00:00:00');
   const LOCALES = { en: 'en-PH', fil: 'fil-PH', ceb: 'fil-PH', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' };
-  const locale = () => LOCALES[lang] || 'en-PH';
+  const locale = () => ((customLangs.find(c => c.code === lang) || {}).locale) || LOCALES[lang] || 'en-PH';
   const fmtD = iso => toDate(iso).toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' });
   const fmtDT = iso => new Date(iso).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const periodKey = r => r.start + '|' + r.end;
@@ -165,7 +165,15 @@
       /* log */
       log_emp_add: 'Added employee {n}', log_emp_edit: 'Updated employee {n}', log_emp_del: 'Deleted employee {n}', log_run_save: 'Saved payslip for {n} ({p})', log_run_del: 'Deleted payslip for {n}', log_runs_clear: 'Cleared all payroll runs',
       log_rules: 'Updated pay rules', log_demo: 'Loaded demo data', log_restore: 'Restored a backup', toast_demo: 'Demo data loaded',
-      confirm: 'Confirm', yes_delete: 'Yes, continue', not_found: 'Page not found', go_dash: 'Go to dashboard'
+      confirm: 'Confirm', yes_delete: 'Yes, continue', not_found: 'Page not found', go_dash: 'Go to dashboard',
+      lang_add: 'Add a language', lang_edit: 'Edit language', lang_custom: 'Your languages',
+      lang_add_help: 'Type the translation for each line below, or download the file, translate it with any tool, and import it back. Lines you leave blank stay in English.',
+      lang_name: 'Language name', lang_locale: 'Locale code (optional)', lang_locale_help: 'Used for date and number formats, for example "ceb", "es" or "ja". Leave it blank to use the default.',
+      lang_download: 'Download file', lang_import: 'Import file', lang_filter: 'Filter lines…', lang_save: 'Save language', lang_progress: '{n} of {total} lines translated',
+      lang_err_name: 'Enter a language name (at least 2 characters).', lang_err_dup: 'That language name is already in the list.', lang_err_locale: 'That locale code is not valid. Try something like "es" or "ceb", or leave it blank.',
+      lang_err_ph: '{n} line(s) are missing a placeholder (the part in curly braces) from the English text. Fix the highlighted lines or clear them.', lang_err_empty: 'Translate at least one line first.',
+      lang_err_file: 'That file is not a valid TalaSahod language file.', lang_err_max: 'You can add up to 8 custom languages. Delete one first.',
+      lang_imported: '{n} lines imported', lang_saved: 'Language saved', lang_deleted: 'Language deleted', lang_del_confirm: 'Delete the language "{n}"? You can add it again later.'
     },
     fil: {
       brand: 'TalaSahod', lang: 'Wika', theme_dark: 'Madilim', theme_light: 'Maliwanag', theme_toggle: 'Maliwanag / Madilim',
@@ -278,12 +286,49 @@
       g4: 'I-save ang resulta sa payroll run at buksan o i-print ang payslip.', g5: 'Gamitin ang Mga Ulat at Dashboard para suriin ang kabuuan.', about_t: 'Tungkol dito', about_d: 'Ang TalaSahod ay proyekto sa paaralan na tumatantya ng sahod sa isang work period. Hindi ito opisyal na payroll system.',
       log_emp_add: 'Nagdagdag ng empleyadong {n}', log_emp_edit: 'Na-update ang empleyadong {n}', log_emp_del: 'Binura ang empleyadong {n}', log_run_save: 'Na-save ang payslip ni {n} ({p})', log_run_del: 'Binura ang payslip ni {n}', log_runs_clear: 'Binura lahat ng payroll run',
       log_rules: 'Na-update ang mga patakaran sa sahod', log_demo: 'Na-load ang demo data', log_restore: 'Nagbalik ng backup', toast_demo: 'Na-load ang demo data',
-      confirm: 'Kumpirmahin', yes_delete: 'Oo, ituloy', not_found: 'Hindi mahanap ang pahina', go_dash: 'Pumunta sa dashboard'
+      confirm: 'Kumpirmahin', yes_delete: 'Oo, ituloy', not_found: 'Hindi mahanap ang pahina', go_dash: 'Pumunta sa dashboard',
+      lang_add: 'Magdagdag ng wika', lang_edit: 'I-edit ang wika', lang_custom: 'Mga wika mo',
+      lang_add_help: 'I-type ang salin ng bawat linya sa ibaba, o i-download ang file, isalin gamit ang anumang tool, at i-import ulit. Mananatiling Ingles ang mga linyang iniwang blangko.',
+      lang_name: 'Pangalan ng wika', lang_locale: 'Locale code (opsyonal)', lang_locale_help: 'Para sa format ng petsa at numero, halimbawa "ceb", "es" o "ja". Iwanang blangko para sa default.',
+      lang_download: 'I-download ang file', lang_import: 'I-import ang file', lang_filter: 'I-filter ang mga linya…', lang_save: 'I-save ang wika', lang_progress: '{n} sa {total} linya ang naisalin',
+      lang_err_name: 'Maglagay ng pangalan ng wika (hindi bababa sa 2 karakter).', lang_err_dup: 'Nasa listahan na ang pangalang iyon.', lang_err_locale: 'Hindi wasto ang locale code. Subukan ang "es" o "ceb", o iwanang blangko.',
+      lang_err_ph: '{n} linya ang kulang ng placeholder (ang nasa loob ng kulot na bracket) mula sa tekstong Ingles. Ayusin ang naka-highlight o burahin ang laman.', lang_err_empty: 'Magsalin muna ng kahit isang linya.',
+      lang_err_file: 'Hindi wastong language file ng TalaSahod ang file na iyon.', lang_err_max: 'Hanggang 8 custom na wika lang ang maaaring idagdag. Burahin muna ang isa.',
+      lang_imported: '{n} linya ang na-import', lang_saved: 'Na-save ang wika', lang_deleted: 'Nabura ang wika', lang_del_confirm: 'Burahin ang wikang "{n}"? Maaari mo itong idagdag ulit.'
     }
   };
   // Extra languages live in languages.js (window.MKB_LANGS = [{code, name}], window.MKB_I18N = {code: {...}})
   Object.assign(I18N, window.MKB_I18N || {});
-  const LANGS = [{ code: 'en', name: 'English' }, { code: 'fil', name: 'Filipino' }].concat(window.MKB_LANGS || []).filter(l => I18N[l.code]);
+
+  /* ---------- languages added by the user (saved on this device) ---------- */
+  const CL_KEY = 'mkb_custom_langs', CL_MAX = 8;
+  const cleanStr = x => String(x).replace(/[<>]/g, '').trim().slice(0, 2000);
+  const phSig = x => (String(x).match(/\{[a-z0-9_]+\}/gi) || []).sort().join('|');            // {n}, {p}… must survive translation
+  const goodTag = tag => { try { return tag ? Intl.getCanonicalLocales(tag)[0] : ''; } catch (e) { return null; } };
+  function cleanStrings(obj) {
+    const out = {};
+    Object.keys(I18N.en).forEach(k => {
+      const v = obj && obj[k];
+      if (typeof v !== 'string') return;
+      const c = cleanStr(v);
+      if (c && c !== I18N.en[k] && phSig(c) === phSig(I18N.en[k])) out[k] = c;
+    });
+    return out;
+  }
+  function loadCustomLangs() {
+    const raw = store.get(CL_KEY, []);
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(c => c && /^x-[a-z0-9-]{1,24}$/.test(c.code) && typeof c.name === 'string' && c.strings && typeof c.strings === 'object')
+      .slice(0, CL_MAX).map(c => ({ code: c.code, name: cleanStr(c.name).slice(0, 40), locale: goodTag(c.locale) || '', strings: cleanStrings(c.strings) }));
+  }
+  let customLangs = loadCustomLangs();
+  let LANGS = [];
+  function rebuildLangs() {
+    customLangs.forEach(c => { I18N[c.code] = c.strings; });
+    LANGS = [{ code: 'en', name: 'English' }, { code: 'fil', name: 'Filipino' }].concat(window.MKB_LANGS || []).filter(l => I18N[l.code] && !l.code.startsWith('x-'))
+      .concat(customLangs.map(c => ({ code: c.code, name: c.name })));
+  }
+  rebuildLangs();
   function detectLang() {
     const saved = store.get('mkb_lang', null);
     if (saved && I18N[saved]) return saved;
@@ -303,7 +348,7 @@
     closeModal(true);
     render();
   }
-  const langOptions = () => LANGS.map(l => `<option value="${l.code}" ${lang === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  const langOptions = () => LANGS.map(l => `<option value="${esc(l.code)}" ${lang === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('') + `<option value="__add">＋ ${esc(t('lang_add'))}</option>`;
   const langSelect = () => `<select class="lang-select" data-lang aria-label="${esc(t('lang'))}">${langOptions()}</select>`;
   const themeBtn = () => `<button type="button" class="pill-btn" data-act="theme" title="${esc(t('theme_toggle'))}">${document.documentElement.getAttribute('data-theme') === 'dark' ? esc(t('theme_light')) : esc(t('theme_dark'))}</button>`;
 
@@ -1205,7 +1250,7 @@
   }
   function renderResults() {
     const box = $('#results'); if (!box) return;
-    if (!current || !current.length) { box.innerHTML = `<div class="empty">${t('results_empty')}</div>`; return; }
+    if (!current || !current.length) { box.innerHTML = `<div class="empty">${esc(t('results_empty'))}</div>`; return; }
     const multi = current.length > 1, allSaved = current.every(c => c.saved);
     const head = c => `<div class="who-cell">${avatarHTML(empPhoto(c.employeeId), c.name, 'md')}<div><h3 class="res-title">${esc(c.name)}</h3>
       <p class="res-meta" style="margin:0">${esc(c.code)}${c.position ? ' · ' + esc(c.position) : ''} · ${periodLabel(c.start, c.end)}</p></div></div>`;
@@ -1712,6 +1757,10 @@
             <div class="field"><label for="setLang">${esc(t('lang'))}</label><select id="setLang" data-lang>${langOptions()}</select></div>
             <div class="field"><label for="setTheme">${esc(t('theme_toggle'))}</label><select id="setTheme" data-theme-select><option value="dark" ${theme === 'dark' ? 'selected' : ''}>${esc(t('theme_dark'))}</option><option value="light" ${theme === 'light' ? 'selected' : ''}>${esc(t('theme_light'))}</option></select></div>
           </div>
+          <div class="lang-manage">
+            <button type="button" class="btn ghost small" data-act="lang-add">＋ ${esc(t('lang_add'))}</button>
+            ${customLangs.length ? `<p class="hint block" style="margin:14px 0 0">${esc(t('lang_custom'))}</p><ul class="lang-list">${customLangs.map(c => `<li><span>${esc(c.name)}</span><button type="button" class="btn small ghost" data-act="lang-edit" data-code="${esc(c.code)}">${esc(t('edit'))}</button><button type="button" class="btn small danger" data-act="lang-del" data-code="${esc(c.code)}">${esc(t('delete'))}</button></li>`).join('')}</ul>` : ''}
+          </div>
         </div>`,
       data: `
         <div class="panel">
@@ -1746,6 +1795,104 @@
     if (!res.ok) { err.textContent = res.status === 0 ? t('err_server') : res.error === 'current' ? t('e_cur_pw') : res.error === 'password' ? t('err_pw_len') : t('err_generic'); return; }
     e.target.reset();
     toast(t('toast_pw'));
+  }
+  /* ---------- add / edit a language ---------- */
+  function langRows(strings) {
+    return Object.keys(I18N.en).map(k => {
+      const en = I18N.en[k], v = strings[k] || '';
+      const field = en.length > 80
+        ? `<textarea rows="2" data-k="${esc(k)}" maxlength="2000">${esc(v)}</textarea>`
+        : `<input type="text" data-k="${esc(k)}" maxlength="2000" value="${esc(v)}">`;
+      return `<label class="lang-row" data-s="${esc((k + ' ' + en).toLowerCase())}"><span class="lang-en">${esc(en)}</span>${field}</label>`;
+    }).join('');
+  }
+  function langCount() {
+    const el = $('#langCount'); if (!el) return;
+    const all = $$('#langForm [data-k]');
+    const n = all.filter(i => { const v = cleanStr(i.value); return v && v !== I18N.en[i.dataset.k]; }).length;
+    el.textContent = t('lang_progress', { n, total: all.length });
+  }
+  function openLangEditor(code) {
+    const c = customLangs.find(x => x.code === code) || null;
+    if (!c && customLangs.length >= CL_MAX) { toast(t('lang_err_max')); return; }
+    openModal(`<h3 class="mt">${esc(t(c ? 'lang_edit' : 'lang_add'))}</h3>
+      <p class="muted" style="margin-bottom:14px">${esc(t('lang_add_help'))}</p>
+      <form id="langForm" data-code="${esc(c ? c.code : '')}" novalidate onsubmit="return false">
+        <div class="row2">
+          <div class="field"><label for="langName">${esc(t('lang_name'))}</label><input id="langName" type="text" maxlength="40" placeholder="Bisaya" value="${esc(c ? c.name : '')}"></div>
+          <div class="field"><label for="langLocale">${esc(t('lang_locale'))}</label><input id="langLocale" type="text" maxlength="12" placeholder="ceb" value="${esc(c ? c.locale : '')}"></div>
+        </div>
+        <p class="hint block">${esc(t('lang_locale_help'))}</p>
+        <div class="actions tight"><button type="button" class="btn ghost small" data-act="lang-download">${esc(t('lang_download'))}</button><button type="button" class="btn ghost small" data-act="lang-import-pick">${esc(t('lang_import'))}</button></div>
+        <input type="file" id="langFile" accept="application/json,.json" hidden>
+        <div class="lang-bar"><input id="langFilter" class="search" type="search" placeholder="${esc(t('lang_filter'))}" aria-label="${esc(t('lang_filter'))}" autocomplete="off"><small class="hint" id="langCount" aria-live="polite"></small></div>
+        <div class="lang-rows">${langRows(c ? c.strings : {})}</div>
+        <p class="form-error" id="langErr" role="alert"></p>
+        <div class="actions"><button type="button" class="btn big" data-act="lang-save">${esc(t('lang_save'))}</button><button type="button" class="btn ghost" data-act="close-modal">${esc(t('cancel'))}</button></div>
+      </form>`, true);
+    langCount();
+  }
+  function readLangForm() {
+    const strings = {};
+    $$('#langForm [data-k]').forEach(i => { const v = cleanStr(i.value); if (v) strings[i.dataset.k] = v; });
+    return { name: cleanStr($('#langName').value).slice(0, 40), locale: $('#langLocale').value.trim(), strings };
+  }
+  function downloadLangFile() {
+    const f = readLangForm();
+    const strings = Object.assign({}, I18N.en, f.strings);    // untranslated lines carry the English text, ready to translate
+    const slug = (f.name || 'template').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'template';
+    downloadFile('talasahod-language-' + slug + '.json', JSON.stringify({ app: 'talasahod-language', version: 1, name: f.name, locale: f.locale, strings }, null, 2), 'application/json');
+  }
+  function importLangFile(file) {
+    const rd = new FileReader();
+    rd.onload = () => {
+      let o; try { o = JSON.parse(rd.result); } catch (e) { o = null; }
+      if (!o || o.app !== 'talasahod-language' || !o.strings || typeof o.strings !== 'object') { toast(t('lang_err_file')); return; }
+      if (o.name && !$('#langName').value.trim()) $('#langName').value = cleanStr(o.name).slice(0, 40);
+      if (o.locale && !$('#langLocale').value.trim()) $('#langLocale').value = String(o.locale).slice(0, 12);
+      let n = 0;
+      $$('#langForm [data-k]').forEach(i => {
+        const v = o.strings[i.dataset.k];
+        if (typeof v !== 'string') return;
+        const c = cleanStr(v);
+        if (c && c !== I18N.en[i.dataset.k]) { i.value = c; n++; }
+      });
+      langCount(); toast(t('lang_imported', { n }));
+    };
+    rd.readAsText(file);
+  }
+  function saveLang() {
+    const f = $('#langForm'), err = $('#langErr');
+    const fail = (k, v) => { err.textContent = t(k, v); };
+    err.textContent = '';
+    $$('.lang-row.bad', f).forEach(r => r.classList.remove('bad'));
+    const code0 = f.dataset.code;
+    const name = cleanStr($('#langName').value).slice(0, 40);
+    const tag = goodTag($('#langLocale').value.trim());
+    if (name.length < 2) return fail('lang_err_name');
+    if (LANGS.some(l => l.code !== code0 && l.name.toLowerCase() === name.toLowerCase())) return fail('lang_err_dup');
+    if (tag === null) return fail('lang_err_locale');
+    const strings = {}; let bad = 0;
+    $$('[data-k]', f).forEach(i => {
+      const k = i.dataset.k, v = cleanStr(i.value);
+      if (!v || v === I18N.en[k]) return;
+      if (phSig(v) !== phSig(I18N.en[k])) { bad++; i.closest('.lang-row').classList.add('bad'); return; }
+      strings[k] = v;
+    });
+    if (bad) { fail('lang_err_ph', { n: bad }); const first = $('.lang-row.bad', f); if (first) first.scrollIntoView({ block: 'center' }); return; }
+    if (!Object.keys(strings).length) return fail('lang_err_empty');
+    let code = code0;
+    if (!code) {
+      const base = 'x-' + ((name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 16)) || 'lang');
+      code = base; for (let i = 2; I18N[code]; i++) code = base + '-' + i;
+    }
+    const entry = { code, name, locale: tag || '', strings };
+    const i = customLangs.findIndex(c => c.code === code);
+    if (i >= 0) customLangs[i] = entry; else customLangs.push(entry);
+    store.set(CL_KEY, customLangs);
+    rebuildLangs();
+    toast(t('lang_saved'));
+    setLang(code);                       // closes the editor, switches to the new language and redraws
   }
   function backup() {
     const payload = { app: 'talasahod', version: 1, exportedAt: new Date().toISOString(), name: user.name, data };
@@ -1897,6 +2044,21 @@
     },
     backup,
     'restore-pick'() { $('#restoreFile').click(); },
+    'lang-add'() { openLangEditor(''); },
+    'lang-edit'(el) { openLangEditor(el.dataset.code); },
+    'lang-save': saveLang,
+    'lang-download': downloadLangFile,
+    'lang-import-pick'() { $('#langFile').click(); },
+    async 'lang-del'(el) {
+      const c = customLangs.find(x => x.code === el.dataset.code);
+      if (!c) return;
+      if (!(await ask(t('lang_del_confirm', { n: c.name }), t('delete')))) return;
+      closeModal(true);
+      customLangs = customLangs.filter(x => x.code !== c.code); delete I18N[c.code];
+      store.set(CL_KEY, customLangs); rebuildLangs();
+      toast(t('lang_deleted'));
+      if (lang === c.code) setLang('en'); else render();
+    },
     async 'del-account'() {
       if (!(await ask(t('del_account_confirm'), t('del_account')))) return;
       closeModal(true);
@@ -1944,6 +2106,8 @@
   document.addEventListener('input', e => {
     const el = e.target;
     if (el.id === 'gSearch') { gsUpdate(el); return; }
+    if (el.id === 'langFilter') { const q = el.value.trim().toLowerCase(); $$('#langForm .lang-row').forEach(r => { r.hidden = !!q && !r.dataset.s.includes(q); }); return; }
+    if (el.dataset && el.dataset.k && el.closest('#langForm')) { langCount(); return; }
     if (el.id === 'customColor') { applyCustomColor(el.value); store.set('mkb_custom', el.value); root.setAttribute('data-palette', 'custom'); store.set('mkb_palette', 'custom'); $$('.pal-card').forEach(b => { const on = b.dataset.p === 'custom'; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }); return; }
     if (el.id === 'empName' || el.id === 'setName') $$('.photo-picker').forEach(p => { if (!$('.pp-value', p).value) pickerSet(p, ''); });   // keep the initial in sync
     if (el.closest('#calcForm')) captureDraft();
@@ -1956,6 +2120,8 @@
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.classList && el.classList.contains('pp-file')) { handlePhotoFile(el); return; }
+    if (el.id === 'langFile') { if (el.files[0]) importLangFile(el.files[0]); el.value = ''; return; }
+    if (el.hasAttribute('data-lang') && el.value === '__add') { el.value = lang; openLangEditor(''); return; }
     if (el.hasAttribute('data-lang')) { setLang(el.value); return; }
     if (el.hasAttribute('data-theme-select')) { root.setAttribute('data-theme', el.value); store.set('mkb_theme', el.value); return; }
     if (el.id === 'restoreFile') { if (el.files[0]) restoreFromFile(el.files[0]); el.value = ''; return; }
