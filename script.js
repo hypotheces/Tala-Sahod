@@ -557,8 +557,6 @@
           return { ok: false, status: 404 };
       }
     } catch (e) {
-      } catch (e) {
-      console.error('Firebase error:', route, e.code, e.message);
       return fbError(e, route);
     }
   }
